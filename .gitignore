@@ -1,0 +1,51 @@
+# .NET-specific ignores
+**/bin/
+**/obj/
+**/out/
+**/Debug/
+**/Release/
+
+# Visual Studio user-specific files
+.vscode/
+.vs/
+*.user
+*.suo
+*.ntvs*
+*.njsproj
+*.sln.cache
+*.sln.docstates
+
+# Windows Forms specific
+**/*.exe
+**/*.dll
+**/*.pdb
+**/*.cache
+**/*.log
+
+# Azure Functions specific
+local.settings.json
+**/publish/
+**/node_modules/
+**/wwwroot/
+
+# NuGet packages
+**/packages/
+# Uncomment if using package restore
+#!**/packages/build/
+# NuGet v3's project.json files
+project.lock.json
+
+# Rider project files
+.idea/
+
+# JetBrains Rider
+*.sln.iml
+
+# Resharper files
+*.DotSettings.user
+
+# Publish profiles
+**/Properties/PublishProfiles/
+
+# Service Dependencies
+**/ServiceDependencies/
