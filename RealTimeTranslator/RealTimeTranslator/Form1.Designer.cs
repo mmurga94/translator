@@ -32,6 +32,11 @@ partial class Form1
     private StatusStrip statusStrip;
     private ToolStripStatusLabel lblStatus;
 
+    // Nuevos controles para la instalación de VB-Cable
+    private Panel pnlVBCableInstall;
+    private Label lblVBCableMessage;
+    private Button btnInstallVBCable;
+
     /// <summary>
     ///  Clean up any resources being used.
     /// </summary>
@@ -83,6 +88,28 @@ partial class Form1
         this.lblUserInfo.Size = new Size(400, 20);
         this.lblUserInfo.Text = "No has iniciado sesión";
         this.Controls.Add(this.lblUserInfo);
+
+        // Panel para la instalación de VB-Cable
+        this.pnlVBCableInstall = new Panel();
+        this.pnlVBCableInstall.Location = new Point(12, 80);
+        this.pnlVBCableInstall.Size = new Size(870, 100);
+        this.pnlVBCableInstall.Visible = false;
+        this.Controls.Add(this.pnlVBCableInstall);
+
+        // Mensaje para la instalación de VB-Cable
+        this.lblVBCableMessage = new Label();
+        this.lblVBCableMessage.Location = new Point(20, 20);
+        this.lblVBCableMessage.Size = new Size(700, 40);
+        this.lblVBCableMessage.Text = "El dispositivo VB-Cable no está instalado. Es necesario para la traducción de audio.";
+        this.lblVBCableMessage.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        this.pnlVBCableInstall.Controls.Add(this.lblVBCableMessage);
+
+        // Botón para instalar VB-Cable
+        this.btnInstallVBCable = new Button();
+        this.btnInstallVBCable.Text = "Instalar VB-Cable";
+        this.btnInstallVBCable.Location = new Point(730, 20);
+        this.btnInstallVBCable.Size = new Size(120, 30);
+        this.pnlVBCableInstall.Controls.Add(this.btnInstallVBCable);
 
         // Grupo para configuración de audio
         this.grpAudioConfig = new GroupBox();

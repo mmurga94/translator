@@ -64,6 +64,7 @@ public partial class Form1 : Form
     private void ConfigureAudioEvents()
     {
         btnInitAudio.Click += BtnInitAudio_Click;
+        btnInstallVBCable.Click += BtnInstallVBCable_Click;
     }
 
     private void ConfigureTranslationEvents()
@@ -199,32 +200,23 @@ public partial class Form1 : Form
 
                 if (!File.Exists(rutaInstalador))
                 {
-                    MessageBox.Show("El instalador de VB-Cable no se encontró.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    lblVBCableMessage.Text = "El instalador de VB-Cable no se encontró. Por favor, descárguelo e instálelo manualmente.";
+                    btnInstallVBCable.Enabled = false;
                 }
-
-                try
+                else
                 {
-                    ProcessStartInfo startInfo = new ProcessStartInfo
-                    {
-                        FileName = rutaInstalador,
-                        Arguments = "/S", // Instalación silenciosa
-                        Verb = "runas",  // Ejecutar como administrador
-                        UseShellExecute = true
-                    };
-
-                    Process proceso = Process.Start(startInfo);
-                    proceso.WaitForExit(); // Esperar a que termine
-
-                    MessageBox.Show("Instalación de VB-Cable completada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    _audioDevices = _audioService.GetAudioOutputDevices();
+                    btnInstallVBCable.Enabled = true;
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Error al ejecutar la instalación: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+
+                // Mostrar el panel de instalación y ocultar el grupo de audio
+                pnlVBCableInstall.Visible = true;
+                grpAudioConfig.Visible = false;
+                return;
             }
 
+            // Ocultar el panel de instalación y mostrar el grupo de audio
+            pnlVBCableInstall.Visible = false;
+            grpAudioConfig.Visible = true;
 
             foreach (var device in _audioDevices)
             {
@@ -238,6 +230,32 @@ public partial class Form1 : Form
         {
             MessageBox.Show($"Error al cargar dispositivos de audio: {ex.Message}", "Error",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task InstalarVBCable(string rutaInstalador)
+    {
+        try
+        {
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = rutaInstalador,
+                Arguments = "/S", // Instalación silenciosa
+                Verb = "runas",  // Ejecutar como administrador
+                UseShellExecute = true
+            };
+
+            Process proceso = Process.Start(startInfo);
+            await Task.Run(() => proceso.WaitForExit()); // Esperar a que termine de forma asíncrona
+
+            MessageBox.Show("Instalación de VB-Cable completada.", "Éxito", 
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error al ejecutar la instalación: {ex.Message}", "Error", 
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            throw;
         }
     }
 
@@ -409,6 +427,21 @@ public partial class Form1 : Form
         catch (Exception ex)
         {
             MessageBox.Show($"Error al cerrar la aplicación: {ex.Message}", "Error",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async void BtnInstallVBCable_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            string rutaInstalador = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VBCABLE_Driver_Pack45", "VBCABLE_Setup_x64.exe");
+            await InstalarVBCable(rutaInstalador);
+            LoadAudioDevices(); // Recargar dispositivos después de la instalación
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error durante la instalación: {ex.Message}", "Error", 
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
