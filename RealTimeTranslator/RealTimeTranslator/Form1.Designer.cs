@@ -125,13 +125,6 @@ partial class Form1
         this.cboAudioDevices.DropDownStyle = ComboBoxStyle.DropDownList;
         this.grpAudioConfig.Controls.Add(this.cboAudioDevices);
         
-        // Botón para inicializar audio
-        this.btnInitAudio = new Button();
-        this.btnInitAudio.Text = "Inicializar Audio";
-        this.btnInitAudio.Location = new Point(730, 30);
-        this.btnInitAudio.Size = new Size(120, 30);
-        this.grpAudioConfig.Controls.Add(this.btnInitAudio);
-
         // Grupo para configuración de idiomas
         this.grpLanguageConfig = new GroupBox();
         this.grpLanguageConfig.Text = "Configuración de Idiomas";

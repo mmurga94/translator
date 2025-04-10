@@ -3,6 +3,7 @@ using NAudio.CoreAudioApi;
 using System.Windows.Forms;
 using Microsoft.Extensions.Configuration;
 using System.Diagnostics;
+using System.Linq;
 
 namespace RealTimeTranslator;
 
@@ -63,7 +64,6 @@ public partial class Form1 : Form
 
     private void ConfigureAudioEvents()
     {
-        btnInitAudio.Click += BtnInitAudio_Click;
         btnInstallVBCable.Click += BtnInstallVBCable_Click;
     }
 
@@ -194,7 +194,10 @@ public partial class Form1 : Form
             _audioDevices = _audioService.GetAudioOutputDevices();
             cboAudioDevices.Items.Clear();
 
-            if (!_audioDevices.Exists(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)")))
+            // Buscar el dispositivo VB-Cable
+            var vbcableDevice = _audioDevices.FirstOrDefault(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)"));
+
+            if (vbcableDevice == null)
             {
                 string rutaInstalador = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VBCABLE_Driver_Pack45", "VBCABLE_Setup_x64.exe");
 
@@ -211,6 +214,7 @@ public partial class Form1 : Form
                 // Mostrar el panel de instalación y ocultar el grupo de audio
                 pnlVBCableInstall.Visible = true;
                 grpAudioConfig.Visible = false;
+                DisableTranslationControls();
                 return;
             }
 
@@ -218,13 +222,31 @@ public partial class Form1 : Form
             pnlVBCableInstall.Visible = false;
             grpAudioConfig.Visible = true;
 
+            // Agregar todos los dispositivos al ComboBox
             foreach (var device in _audioDevices)
             {
                 cboAudioDevices.Items.Add(device.FriendlyName);
             }
 
+            // Seleccionar automáticamente el dispositivo VB-Cable
             if (cboAudioDevices.Items.Count > 0)
-                cboAudioDevices.SelectedIndex = 0;
+            {
+                var vbcableIndex = _audioDevices.IndexOf(vbcableDevice);
+                if (vbcableIndex >= 0)
+                {
+                    cboAudioDevices.SelectedIndex = vbcableIndex;
+                }
+                else
+                {
+                    cboAudioDevices.SelectedIndex = 0;
+                }
+            }
+
+            // Deshabilitar el ComboBox por defecto
+            cboAudioDevices.Enabled = false;
+            
+            // Habilitar los controles de traducción
+            EnableTranslationControls();
         }
         catch (Exception ex)
         {
@@ -444,5 +466,17 @@ public partial class Form1 : Form
             MessageBox.Show($"Error durante la instalación: {ex.Message}", "Error", 
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void EnableTranslationControls()
+    {
+        grpLanguageConfig.Enabled = true;
+        btnStartTranslation.Enabled = true;
+    }
+
+    private void DisableTranslationControls()
+    {
+        grpLanguageConfig.Enabled = false;
+        btnStartTranslation.Enabled = false;
     }
 }
