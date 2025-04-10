@@ -92,24 +92,63 @@ partial class Form1
         // Panel para la instalación de VB-Cable
         this.pnlVBCableInstall = new Panel();
         this.pnlVBCableInstall.Location = new Point(12, 80);
-        this.pnlVBCableInstall.Size = new Size(870, 100);
+        this.pnlVBCableInstall.Size = new Size(870, 220);
         this.pnlVBCableInstall.Visible = false;
+        this.pnlVBCableInstall.BorderStyle = BorderStyle.FixedSingle;
+        this.pnlVBCableInstall.BackColor = Color.FromArgb(248, 249, 250);
         this.Controls.Add(this.pnlVBCableInstall);
 
-        // Mensaje para la instalación de VB-Cable
+        // Mensaje para la instalación de VB-Cable (dividido en dos partes)
+        // Título
+        Label lblTitle = new Label();
+        lblTitle.Text = "🔊 Se requiere instalar VB-Cable";
+        lblTitle.Location = new Point(20, 15);
+        lblTitle.Size = new Size(830, 25);
+        lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+        lblTitle.ForeColor = Color.FromArgb(33, 37, 41);
+        this.pnlVBCableInstall.Controls.Add(lblTitle);
+
+        // Instrucciones principales
         this.lblVBCableMessage = new Label();
-        this.lblVBCableMessage.Location = new Point(20, 20);
-        this.lblVBCableMessage.Size = new Size(700, 40);
-        this.lblVBCableMessage.Text = "El dispositivo VB-Cable no está instalado. Es necesario para la traducción de audio.";
+        this.lblVBCableMessage.Location = new Point(20, 50);
+        this.lblVBCableMessage.Size = new Size(830, 70);
+        this.lblVBCableMessage.Text = "Para que la aplicación funcione correctamente, es necesario instalar el dispositivo virtual de audio VB-Cable.\r\nPor favor, haz clic en \"Instalar VB-Cable\".";
         this.lblVBCableMessage.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        this.lblVBCableMessage.TextAlign = ContentAlignment.TopCenter;
         this.pnlVBCableInstall.Controls.Add(this.lblVBCableMessage);
+
+        // Instrucciones del instalador
+        Label lblInstructions = new Label();
+        lblInstructions.Text = "Se abrirá la ventana del instalador. Solo presiona \"Install Driver\", espera a que termine y vuelve al aplicativo.";
+        lblInstructions.Location = new Point(20, 125);
+        lblInstructions.Size = new Size(830, 20);
+        lblInstructions.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblInstructions.TextAlign = ContentAlignment.MiddleCenter;
+        lblInstructions.ForeColor = Color.FromArgb(73, 80, 87);
+        this.pnlVBCableInstall.Controls.Add(lblInstructions);
 
         // Botón para instalar VB-Cable
         this.btnInstallVBCable = new Button();
         this.btnInstallVBCable.Text = "Instalar VB-Cable";
-        this.btnInstallVBCable.Location = new Point(730, 20);
-        this.btnInstallVBCable.Size = new Size(120, 30);
+        this.btnInstallVBCable.Location = new Point(335, 155);
+        this.btnInstallVBCable.Size = new Size(200, 40);
+        this.btnInstallVBCable.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        this.btnInstallVBCable.FlatStyle = FlatStyle.Flat;
+        this.btnInstallVBCable.BackColor = Color.FromArgb(13, 110, 253);
+        this.btnInstallVBCable.ForeColor = Color.White;
+        this.btnInstallVBCable.Cursor = Cursors.Hand;
         this.pnlVBCableInstall.Controls.Add(this.btnInstallVBCable);
+
+        // Agrega un label de agradecimiento
+        Label lblThanks = new Label();
+        lblThanks.Text = "¡Gracias por tu paciencia!";
+        lblThanks.Location = new Point(20, 195);
+        lblThanks.Size = new Size(830, 20);
+        lblThanks.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+        lblThanks.TextAlign = ContentAlignment.MiddleCenter;
+        lblThanks.ForeColor = Color.Gray;
+        this.pnlVBCableInstall.Controls.Add(lblThanks);
 
         // Grupo para configuración de audio
         this.grpAudioConfig = new GroupBox();

@@ -272,48 +272,12 @@ public partial class Form1 : Form
 
             Process proceso = Process.Start(startInfo);
             await Task.Run(() => proceso.WaitForExit()); // Esperar a que termine de forma asíncrona
-
-            MessageBox.Show("Instalación de VB-Cable completada.", "Éxito", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Error al ejecutar la instalación: {ex.Message}", "Error", 
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
             throw;
-        }
-    }
-
-    private void BtnInitAudio_Click(object sender, EventArgs e)
-    {
-        try
-        {
-            if (cboAudioDevices.SelectedIndex < 0)
-            {
-                MessageBox.Show("Por favor, seleccione un dispositivo de audio virtual.",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            var selectedDevice = _audioDevices[cboAudioDevices.SelectedIndex];
-            if (_audioService.SetVirtualDevice(selectedDevice) && _audioService.InitializeAudio())
-            {
-                UpdateStatus("Dispositivo de audio configurado correctamente.");
-                btnStartTranslation.Enabled = true;
-                grpLanguageConfig.Enabled = true;
-                grpTranslation.Enabled = true;
-            }
-            else
-            {
-                UpdateStatus("Error al configurar el dispositivo de audio.");
-                MessageBox.Show("No se pudo inicializar el dispositivo de audio seleccionado.",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error al inicializar audio: {ex.Message}", "Error",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
