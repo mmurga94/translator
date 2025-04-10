@@ -211,16 +211,19 @@ public partial class Form1 : Form
                     btnInstallVBCable.Enabled = true;
                 }
 
-                // Mostrar el panel de instalación y ocultar el grupo de audio
+                // Mostrar solo el panel de instalación y ocultar todo lo demás
                 pnlVBCableInstall.Visible = true;
                 grpAudioConfig.Visible = false;
-                DisableTranslationControls();
+                grpLanguageConfig.Visible = false;
+                grpTranslation.Visible = false;
                 return;
             }
 
-            // Ocultar el panel de instalación y mostrar el grupo de audio
+            // Ocultar el panel de instalación y mostrar todo lo demás
             pnlVBCableInstall.Visible = false;
             grpAudioConfig.Visible = true;
+            grpLanguageConfig.Visible = true;
+            grpTranslation.Visible = true;
 
             // Agregar todos los dispositivos al ComboBox
             foreach (var device in _audioDevices)
