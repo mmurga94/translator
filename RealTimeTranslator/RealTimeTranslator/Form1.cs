@@ -2,6 +2,7 @@ using Microsoft.Identity.Client;
 using NAudio.CoreAudioApi;
 using System.Windows.Forms;
 using Microsoft.Extensions.Configuration;
+using System.Diagnostics;
 
 namespace RealTimeTranslator;
 
@@ -191,6 +192,39 @@ public partial class Form1 : Form
         {
             _audioDevices = _audioService.GetAudioOutputDevices();
             cboAudioDevices.Items.Clear();
+
+            if (!_audioDevices.Exists(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)")))
+            {
+                string rutaInstalador = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VBCABLE_Driver_Pack45", "VBCABLE_Setup_x64.exe");
+
+                if (!File.Exists(rutaInstalador))
+                {
+                    MessageBox.Show("El instalador de VB-Cable no se encontró.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                try
+                {
+                    ProcessStartInfo startInfo = new ProcessStartInfo
+                    {
+                        FileName = rutaInstalador,
+                        Arguments = "/S", // Instalación silenciosa
+                        Verb = "runas",  // Ejecutar como administrador
+                        UseShellExecute = true
+                    };
+
+                    Process proceso = Process.Start(startInfo);
+                    proceso.WaitForExit(); // Esperar a que termine
+
+                    MessageBox.Show("Instalación de VB-Cable completada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _audioDevices = _audioService.GetAudioOutputDevices();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error al ejecutar la instalación: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+
 
             foreach (var device in _audioDevices)
             {
