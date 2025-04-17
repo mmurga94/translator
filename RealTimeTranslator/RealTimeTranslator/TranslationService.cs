@@ -14,19 +14,16 @@ public class TranslationService : IDisposable
     private SpeechSynthesizer _synthesizer;
     private bool _isTranslating;
     private readonly BufferedWaveProvider _bufferedWaveProvider;
-    private readonly WasapiOut _virtualAudioOut;
     private System.Timers.Timer _tokenTimer;
-    private static readonly object _consoleLock = new object();
 
     public event EventHandler<string> RecognizedTextReceived;
     public event EventHandler<string> TranslatedTextReceived;
     public event EventHandler<string> StatusChanged;
     public event EventHandler AuthenticationRequired;
 
-    public TranslationService(TokenService tokenService, WasapiOut virtualAudioOut, BufferedWaveProvider bufferedWaveProvider)
+    public TranslationService(TokenService tokenService, BufferedWaveProvider bufferedWaveProvider)
     {
         _tokenService = tokenService;
-        _virtualAudioOut = virtualAudioOut;
         _bufferedWaveProvider = bufferedWaveProvider;
         _isTranslating = false;
     }

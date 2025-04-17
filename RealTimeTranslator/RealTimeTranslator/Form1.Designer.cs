@@ -7,35 +7,45 @@ partial class Form1
     /// </summary>
     private System.ComponentModel.IContainer components = null;
 
-    // Declaración de controles
+    // Controles para la bienvenida
+    private Panel pnlWelcome;
+    private Label lblWelcome;
     private Button btnLogin;
-    private Button btnLogout;
-    private Label lblUserInfo;
     
     // Controles para la traducción
+    private Panel pnlTranslation;
+    private Label lblSelectLanguages;
+    private Panel pnlLanguageSelector;
+    private Label lblSourceLanguage;
+    private Label lblArrow;
+    private Label lblTargetLanguage;
+    private Panel pnlSourceText;
+    private Label lblSourceText;
+    private Panel pnlTargetText;
+    private Label lblTargetText;
+    private Button btnStartTranslation;
+    
+    // Controles ocultos para mantener funcionalidad
+    private Button btnLogout;
+    private Label lblUserInfo;
     private GroupBox grpAudioConfig;
     private ComboBox cboAudioDevices;
-    private Button btnInitAudio;
     private GroupBox grpLanguageConfig;
     private ComboBox cboSourceLanguage;
     private ComboBox cboTargetLanguage;
     private ComboBox cboVoice;
-    private Label lblSourceLanguage;
-    private Label lblTargetLanguage;
-    private Label lblVoice;
-    private Button btnStartTranslation;
     private GroupBox grpTranslation;
-    private TextBox txtRecognized;
-    private TextBox txtTranslated;
     private Label lblRecognized;
     private Label lblTranslated;
     private StatusStrip statusStrip;
     private ToolStripStatusLabel lblStatus;
-
-    // Nuevos controles para la instalación de VB-Cable
     private Panel pnlVBCableInstall;
     private Label lblVBCableMessage;
     private Button btnInstallVBCable;
+    
+    // Menús contextuales para selección de idiomas
+    private ContextMenuStrip menuSourceLanguage;
+    private ContextMenuStrip menuTargetLanguage;
 
     /// <summary>
     ///  Clean up any resources being used.
@@ -60,216 +70,215 @@ partial class Form1
     {
         this.components = new System.ComponentModel.Container();
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-        this.ClientSize = new System.Drawing.Size(900, 700);
-        this.Text = "Traductor en Tiempo Real";
-        this.Font = new Font("Segoe UI", 9F);
+        this.ClientSize = new System.Drawing.Size(500, 650);
+        this.Text = "Real-Time Translator";
+        this.BackColor = Color.White;
         this.StartPosition = FormStartPosition.CenterScreen;
         this.FormBorderStyle = FormBorderStyle.FixedDialog;
         this.MaximizeBox = false;
 
-        // Inicialización de btnLogin
+        // Panel de bienvenida
+        this.pnlWelcome = new Panel();
+        this.pnlWelcome.Location = new Point(0, 0);
+        this.pnlWelcome.Size = new Size(500, 650);
+        this.pnlWelcome.BackColor = Color.White;
+        this.Controls.Add(this.pnlWelcome);
+        
+        // Etiqueta de bienvenida
+        this.lblWelcome = new Label();
+        this.lblWelcome.Text = "Welcome";
+        this.lblWelcome.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
+        this.lblWelcome.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblWelcome.TextAlign = ContentAlignment.MiddleCenter;
+        this.lblWelcome.Location = new Point(0, 180);
+        this.lblWelcome.Size = new Size(500, 50);
+        this.pnlWelcome.Controls.Add(this.lblWelcome);
+        
+        // Botón de inicio de sesión
         this.btnLogin = new Button();
-        this.btnLogin.Text = "Iniciar Sesión";
-        this.btnLogin.Location = new Point(12, 12);
-        this.btnLogin.Size = new Size(120, 30);
-        this.Controls.Add(this.btnLogin);
-
-        // Inicialización de btnLogout
+        this.btnLogin.Text = "Log in";
+        this.btnLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        this.btnLogin.ForeColor = Color.White;
+        this.btnLogin.BackColor = Color.FromArgb(78, 135, 248); // Color azul
+        this.btnLogin.FlatStyle = FlatStyle.Flat;
+        this.btnLogin.FlatAppearance.BorderSize = 0;
+        this.btnLogin.Location = new Point(150, 280);
+        this.btnLogin.Size = new Size(200, 50);
+        this.pnlWelcome.Controls.Add(this.btnLogin);
+        
+        // Panel de traducción (inicialmente oculto)
+        this.pnlTranslation = new Panel();
+        this.pnlTranslation.Location = new Point(0, 0);
+        this.pnlTranslation.Size = new Size(500, 650);
+        this.pnlTranslation.BackColor = Color.White;
+        this.pnlTranslation.Visible = false;
+        this.Controls.Add(this.pnlTranslation);
+        
+        // Etiqueta de selección de idiomas
+        this.lblSelectLanguages = new Label();
+        this.lblSelectLanguages.Text = "Select languages";
+        this.lblSelectLanguages.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        this.lblSelectLanguages.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblSelectLanguages.Location = new Point(40, 40);
+        this.lblSelectLanguages.Size = new Size(420, 40);
+        this.pnlTranslation.Controls.Add(this.lblSelectLanguages);
+        
+        // Panel selector de idiomas
+        this.pnlLanguageSelector = new Panel();
+        this.pnlLanguageSelector.Location = new Point(40, 100);
+        this.pnlLanguageSelector.Size = new Size(420, 60);
+        this.pnlLanguageSelector.BorderStyle = BorderStyle.FixedSingle;
+        this.pnlLanguageSelector.BackColor = Color.White;
+        this.pnlLanguageSelector.Cursor = Cursors.Hand;
+        this.pnlTranslation.Controls.Add(this.pnlLanguageSelector);
+        
+        // Idioma origen
+        this.lblSourceLanguage = new Label();
+        this.lblSourceLanguage.Font = new Font("Segoe UI", 12F);
+        this.lblSourceLanguage.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblSourceLanguage.Location = new Point(20, 15);
+        this.lblSourceLanguage.Size = new Size(150, 30);
+        this.lblSourceLanguage.Cursor = Cursors.Hand;
+        this.pnlLanguageSelector.Controls.Add(this.lblSourceLanguage);
+        
+        // Flecha
+        this.lblArrow = new Label();
+        this.lblArrow.Text = "";
+        this.lblArrow.Font = new Font("Segoe UI", 12F);
+        this.lblArrow.Location = new Point(200, 15);
+        this.lblArrow.Size = new Size(20, 30);
+        this.pnlLanguageSelector.Controls.Add(this.lblArrow);
+        
+        // Idioma destino
+        this.lblTargetLanguage = new Label();
+        this.lblTargetLanguage.Font = new Font("Segoe UI", 12F);
+        this.lblTargetLanguage.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblTargetLanguage.TextAlign = ContentAlignment.MiddleRight;
+        this.lblTargetLanguage.Location = new Point(250, 15);
+        this.lblTargetLanguage.Size = new Size(150, 30);
+        this.lblTargetLanguage.Cursor = Cursors.Hand;
+        this.pnlLanguageSelector.Controls.Add(this.lblTargetLanguage);
+        
+        // Panel de texto origen
+        this.pnlSourceText = new Panel();
+        this.pnlSourceText.Location = new Point(40, 180);
+        this.pnlSourceText.Size = new Size(420, 120);
+        this.pnlSourceText.BorderStyle = BorderStyle.FixedSingle;
+        this.pnlSourceText.BackColor = Color.White;
+        this.pnlTranslation.Controls.Add(this.pnlSourceText);
+        
+        // Texto origen
+        this.lblSourceText = new Label();
+        this.lblSourceText.Text = "Hello, how are you?";
+        this.lblSourceText.Font = new Font("Segoe UI", 16F);
+        this.lblSourceText.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblSourceText.Location = new Point(20, 20);
+        this.lblSourceText.Size = new Size(380, 80);
+        this.pnlSourceText.Controls.Add(this.lblSourceText);
+        
+        // Panel de texto destino
+        this.pnlTargetText = new Panel();
+        this.pnlTargetText.Location = new Point(40, 320);
+        this.pnlTargetText.Size = new Size(420, 120);
+        this.pnlTargetText.BorderStyle = BorderStyle.FixedSingle;
+        this.pnlTargetText.BackColor = Color.White;
+        this.pnlTranslation.Controls.Add(this.pnlTargetText);
+        
+        // Texto destino
+        this.lblTargetText = new Label();
+        this.lblTargetText.Text = "Hola, ¿cómo estás?";
+        this.lblTargetText.Font = new Font("Segoe UI", 16F);
+        this.lblTargetText.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblTargetText.Location = new Point(20, 20);
+        this.lblTargetText.Size = new Size(380, 80);
+        this.pnlTargetText.Controls.Add(this.lblTargetText);
+        
+        // Botón para iniciar traducción
+        this.btnStartTranslation = new Button();
+        this.btnStartTranslation.Text = "Start translation";
+        this.btnStartTranslation.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        this.btnStartTranslation.ForeColor = Color.White;
+        this.btnStartTranslation.BackColor = Color.FromArgb(78, 135, 248); // Color azul
+        this.btnStartTranslation.FlatStyle = FlatStyle.Flat;
+        this.btnStartTranslation.FlatAppearance.BorderSize = 0;
+        this.btnStartTranslation.Location = new Point(40, 460);
+        this.btnStartTranslation.Size = new Size(420, 50);
+        this.pnlTranslation.Controls.Add(this.btnStartTranslation);
+        
+        // Menú contextual para idioma origen
+        this.menuSourceLanguage = new ContextMenuStrip(this.components);
+        ToolStripMenuItem mnuSourceEnglish = new ToolStripMenuItem("English");
+        ToolStripMenuItem mnuSourceSpanish = new ToolStripMenuItem("Español");
+        this.menuSourceLanguage.Items.AddRange(new ToolStripItem[] { mnuSourceEnglish, mnuSourceSpanish });
+        mnuSourceEnglish.Click += (s, e) => { SetSourceLanguage("English", "en-US"); };
+        mnuSourceSpanish.Click += (s, e) => { SetSourceLanguage("Español", "es-ES"); };
+        
+        // Menú contextual para idioma destino
+        this.menuTargetLanguage = new ContextMenuStrip(this.components);
+        ToolStripMenuItem mnuTargetEnglish = new ToolStripMenuItem("English");
+        ToolStripMenuItem mnuTargetSpanish = new ToolStripMenuItem("Español");
+        this.menuTargetLanguage.Items.AddRange(new ToolStripItem[] { mnuTargetEnglish, mnuTargetSpanish });
+        mnuTargetEnglish.Click += (s, e) => { SetTargetLanguage("English", "en"); };
+        mnuTargetSpanish.Click += (s, e) => { SetTargetLanguage("Español", "es-ES"); };
+        
+        // Conectar menús contextuales a los controles
+        this.lblSourceLanguage.Click += (s, e) => { menuSourceLanguage.Show(lblSourceLanguage, new Point(0, lblSourceLanguage.Height)); };
+        this.lblTargetLanguage.Click += (s, e) => { menuTargetLanguage.Show(lblTargetLanguage, new Point(0, lblTargetLanguage.Height)); };
+        
+        // Controles ocultos para mantener la funcionalidad
+        this.pnlVBCableInstall = new Panel();
+        this.pnlVBCableInstall.Visible = false;
+        this.Controls.Add(this.pnlVBCableInstall);
+        
+        this.lblVBCableMessage = new Label();
+        this.pnlVBCableInstall.Controls.Add(this.lblVBCableMessage);
+        
+        this.btnInstallVBCable = new Button();
+        this.pnlVBCableInstall.Controls.Add(this.btnInstallVBCable);
+        
         this.btnLogout = new Button();
-        this.btnLogout.Text = "Cerrar Sesión";
-        this.btnLogout.Location = new Point(142, 12);
-        this.btnLogout.Size = new Size(120, 30);
-        this.btnLogout.Enabled = false;
+        this.btnLogout.Visible = false;
         this.Controls.Add(this.btnLogout);
 
-        // Inicialización de lblUserInfo
         this.lblUserInfo = new Label();
-        this.lblUserInfo.Location = new Point(12, 50);
-        this.lblUserInfo.Size = new Size(400, 20);
-        this.lblUserInfo.Text = "No has iniciado sesión";
+        this.lblUserInfo.Visible = false;
         this.Controls.Add(this.lblUserInfo);
-
-        // Panel para la instalación de VB-Cable
-        this.pnlVBCableInstall = new Panel();
-        this.pnlVBCableInstall.Location = new Point(12, 80);
-        this.pnlVBCableInstall.Size = new Size(870, 220);
-        this.pnlVBCableInstall.Visible = false;
-        this.pnlVBCableInstall.BorderStyle = BorderStyle.FixedSingle;
-        this.pnlVBCableInstall.BackColor = Color.FromArgb(248, 249, 250);
-        this.Controls.Add(this.pnlVBCableInstall);
-
-        // Mensaje para la instalación de VB-Cable (dividido en dos partes)
-        // Título
-        Label lblTitle = new Label();
-        lblTitle.Text = "🔊 Se requiere instalar VB-Cable";
-        lblTitle.Location = new Point(20, 15);
-        lblTitle.Size = new Size(830, 25);
-        lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-        lblTitle.TextAlign = ContentAlignment.MiddleCenter;
-        lblTitle.ForeColor = Color.FromArgb(33, 37, 41);
-        this.pnlVBCableInstall.Controls.Add(lblTitle);
-
-        // Instrucciones principales
-        this.lblVBCableMessage = new Label();
-        this.lblVBCableMessage.Location = new Point(20, 50);
-        this.lblVBCableMessage.Size = new Size(830, 70);
-        this.lblVBCableMessage.Text = "Para que la aplicación funcione correctamente, es necesario instalar el dispositivo virtual de audio VB-Cable.\r\nPor favor, haz clic en \"Instalar VB-Cable\".";
-        this.lblVBCableMessage.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
-        this.lblVBCableMessage.TextAlign = ContentAlignment.TopCenter;
-        this.pnlVBCableInstall.Controls.Add(this.lblVBCableMessage);
-
-        // Instrucciones del instalador
-        Label lblInstructions = new Label();
-        lblInstructions.Text = "Se abrirá la ventana del instalador. Solo presiona \"Install Driver\", espera a que termine y vuelve al aplicativo.";
-        lblInstructions.Location = new Point(20, 125);
-        lblInstructions.Size = new Size(830, 20);
-        lblInstructions.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        lblInstructions.TextAlign = ContentAlignment.MiddleCenter;
-        lblInstructions.ForeColor = Color.FromArgb(73, 80, 87);
-        this.pnlVBCableInstall.Controls.Add(lblInstructions);
-
-        // Botón para instalar VB-Cable
-        this.btnInstallVBCable = new Button();
-        this.btnInstallVBCable.Text = "Instalar VB-Cable";
-        this.btnInstallVBCable.Location = new Point(335, 155);
-        this.btnInstallVBCable.Size = new Size(200, 40);
-        this.btnInstallVBCable.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        this.btnInstallVBCable.FlatStyle = FlatStyle.Flat;
-        this.btnInstallVBCable.BackColor = Color.FromArgb(13, 110, 253);
-        this.btnInstallVBCable.ForeColor = Color.White;
-        this.btnInstallVBCable.Cursor = Cursors.Hand;
-        this.pnlVBCableInstall.Controls.Add(this.btnInstallVBCable);
-
-        // Agrega un label de agradecimiento
-        Label lblThanks = new Label();
-        lblThanks.Text = "¡Gracias por tu paciencia!";
-        lblThanks.Location = new Point(20, 195);
-        lblThanks.Size = new Size(830, 20);
-        lblThanks.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
-        lblThanks.TextAlign = ContentAlignment.MiddleCenter;
-        lblThanks.ForeColor = Color.Gray;
-        this.pnlVBCableInstall.Controls.Add(lblThanks);
-
-        // Grupo para configuración de audio
+        
         this.grpAudioConfig = new GroupBox();
-        this.grpAudioConfig.Text = "Configuración de Audio";
-        this.grpAudioConfig.Location = new Point(12, 80);
-        this.grpAudioConfig.Size = new Size(870, 100);
+        this.grpAudioConfig.Visible = false;
         this.Controls.Add(this.grpAudioConfig);
         
-        // ComboBox para dispositivos de audio
         this.cboAudioDevices = new ComboBox();
-        this.cboAudioDevices.Location = new Point(20, 30);
-        this.cboAudioDevices.Size = new Size(700, 24);
-        this.cboAudioDevices.DropDownStyle = ComboBoxStyle.DropDownList;
         this.grpAudioConfig.Controls.Add(this.cboAudioDevices);
         
-        // Grupo para configuración de idiomas
         this.grpLanguageConfig = new GroupBox();
-        this.grpLanguageConfig.Text = "Configuración de Idiomas";
-        this.grpLanguageConfig.Location = new Point(12, 190);
-        this.grpLanguageConfig.Size = new Size(870, 120);
+        this.grpLanguageConfig.Visible = false;
         this.Controls.Add(this.grpLanguageConfig);
         
-        // Etiqueta para idioma origen
-        this.lblSourceLanguage = new Label();
-        this.lblSourceLanguage.Text = "Idioma de origen:";
-        this.lblSourceLanguage.Location = new Point(20, 30);
-        this.lblSourceLanguage.Size = new Size(120, 20);
-        this.grpLanguageConfig.Controls.Add(this.lblSourceLanguage);
-        
-        // ComboBox para idioma origen
         this.cboSourceLanguage = new ComboBox();
-        this.cboSourceLanguage.Location = new Point(150, 30);
-        this.cboSourceLanguage.Size = new Size(200, 24);
-        this.cboSourceLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
         this.grpLanguageConfig.Controls.Add(this.cboSourceLanguage);
         
-        // Etiqueta para idioma destino
-        this.lblTargetLanguage = new Label();
-        this.lblTargetLanguage.Text = "Idioma de destino:";
-        this.lblTargetLanguage.Location = new Point(370, 30);
-        this.lblTargetLanguage.Size = new Size(120, 20);
-        this.grpLanguageConfig.Controls.Add(this.lblTargetLanguage);
-        
-        // ComboBox para idioma destino
         this.cboTargetLanguage = new ComboBox();
-        this.cboTargetLanguage.Location = new Point(500, 30);
-        this.cboTargetLanguage.Size = new Size(200, 24);
-        this.cboTargetLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
         this.grpLanguageConfig.Controls.Add(this.cboTargetLanguage);
         
-        // Etiqueta para voz
-        this.lblVoice = new Label();
-        this.lblVoice.Text = "Voz:";
-        this.lblVoice.Location = new Point(20, 70);
-        this.lblVoice.Size = new Size(120, 20);
-        this.grpLanguageConfig.Controls.Add(this.lblVoice);
-        
-        // ComboBox para voz
         this.cboVoice = new ComboBox();
-        this.cboVoice.Location = new Point(150, 70);
-        this.cboVoice.Size = new Size(200, 24);
-        this.cboVoice.DropDownStyle = ComboBoxStyle.DropDownList;
         this.grpLanguageConfig.Controls.Add(this.cboVoice);
         
-        // Botón para iniciar/detener traducción
-        this.btnStartTranslation = new Button();
-        this.btnStartTranslation.Text = "Iniciar Traducción";
-        this.btnStartTranslation.Location = new Point(730, 70);
-        this.btnStartTranslation.Size = new Size(120, 30);
-        this.btnStartTranslation.Enabled = false;
-        this.grpLanguageConfig.Controls.Add(this.btnStartTranslation);
-
-        // Grupo para traducción
         this.grpTranslation = new GroupBox();
-        this.grpTranslation.Text = "Traducción en Tiempo Real";
-        this.grpTranslation.Location = new Point(12, 320);
-        this.grpTranslation.Size = new Size(870, 300);
+        this.grpTranslation.Visible = false;
         this.Controls.Add(this.grpTranslation);
         
-        // Etiqueta para texto reconocido
         this.lblRecognized = new Label();
-        this.lblRecognized.Text = "Texto reconocido:";
-        this.lblRecognized.Location = new Point(20, 30);
-        this.lblRecognized.Size = new Size(200, 20);
         this.grpTranslation.Controls.Add(this.lblRecognized);
         
-        // TextBox para texto reconocido
-        this.txtRecognized = new TextBox();
-        this.txtRecognized.Location = new Point(20, 55);
-        this.txtRecognized.Size = new Size(830, 100);
-        this.txtRecognized.Multiline = true;
-        this.txtRecognized.ReadOnly = true;
-        this.txtRecognized.ScrollBars = ScrollBars.Vertical;
-        this.grpTranslation.Controls.Add(this.txtRecognized);
-        
-        // Etiqueta para texto traducido
         this.lblTranslated = new Label();
-        this.lblTranslated.Text = "Texto traducido:";
-        this.lblTranslated.Location = new Point(20, 165);
-        this.lblTranslated.Size = new Size(200, 20);
         this.grpTranslation.Controls.Add(this.lblTranslated);
-        
-        // TextBox para texto traducido
-        this.txtTranslated = new TextBox();
-        this.txtTranslated.Location = new Point(20, 190);
-        this.txtTranslated.Size = new Size(830, 100);
-        this.txtTranslated.Multiline = true;
-        this.txtTranslated.ReadOnly = true;
-        this.txtTranslated.ScrollBars = ScrollBars.Vertical;
-        this.grpTranslation.Controls.Add(this.txtTranslated);
 
-        // Barra de estado
         this.statusStrip = new StatusStrip();
-        this.statusStrip.Location = new Point(0, 628);
-        this.statusStrip.Name = "statusStrip";
-        this.statusStrip.Size = new Size(900, 22);
+        this.statusStrip.Visible = false;
         this.Controls.Add(this.statusStrip);
         
-        // Etiqueta de estado
         this.lblStatus = new ToolStripStatusLabel();
-        this.lblStatus.Text = "Listo";
         this.statusStrip.Items.Add(this.lblStatus);
     }
 

@@ -20,6 +20,10 @@ public partial class Form1 : Form
     //private static readonly string FUNCTION_URL = "http://localhost:7143/api/GetSpeechToken";
     private readonly string _functionUrl;
 
+    // Campos para almacenar los códigos de idioma seleccionados
+    private string _sourceLanguageCode = "en-US";
+    private string _targetLanguageCode = "es-ES";
+
     public Form1(IConfiguration configuration)
     {
         InitializeComponent();
@@ -75,20 +79,60 @@ public partial class Form1 : Form
     private void InitializeLanguageOptions()
     {
         // Configurar opciones de idioma de origen
+        cboSourceLanguage.Items.Clear();
+        cboSourceLanguage.Items.Add("English (en-US)");
         cboSourceLanguage.Items.Add("Español (es-ES)");
-        // Se podrían agregar más idiomas si se desea
         cboSourceLanguage.SelectedIndex = 0;
 
         // Configurar opciones de idioma de destino
-        cboTargetLanguage.Items.Add("Inglés (en)");
-        // Se podrían agregar más idiomas si se desea
-        cboTargetLanguage.SelectedIndex = 0;
+        cboTargetLanguage.Items.Clear();
+        cboTargetLanguage.Items.Add("English (en)");
+        cboTargetLanguage.Items.Add("Español (es-ES)");
+        cboTargetLanguage.SelectedIndex = 1;
 
         // Configurar voces
+        cboVoice.Items.Clear();
         cboVoice.Items.Add("en-US-GuyNeural");
         cboVoice.Items.Add("en-US-JennyNeural");
-        // Se podrían agregar más voces si se desea
+        cboVoice.Items.Add("es-ES-AlvaroNeural");
+        cboVoice.Items.Add("es-ES-ElviraNeural");
         cboVoice.SelectedIndex = 0;
+        
+        // Conectar eventos para actualizar controles de la nueva interfaz
+        cboSourceLanguage.SelectedIndexChanged += (s, e) => {
+            if (cboSourceLanguage.SelectedItem != null)
+            {
+                string item = cboSourceLanguage.SelectedItem.ToString();
+                string name = item.Split(' ')[0];
+                string code = item.Split('(', ')')[1];
+                lblSourceLanguage.Text = name + " ▼";
+                _sourceLanguageCode = code;
+            }
+        };
+        
+        cboTargetLanguage.SelectedIndexChanged += (s, e) => {
+            if (cboTargetLanguage.SelectedItem != null)
+            {
+                string item = cboTargetLanguage.SelectedItem.ToString();
+                string name = item.Split(' ')[0];
+                string code = item.Split('(', ')')[1];
+                lblTargetLanguage.Text = name + " ▼";
+                _targetLanguageCode = code;
+            }
+        };
+        
+        // Inicializar las etiquetas de idioma
+        if (cboSourceLanguage.SelectedItem != null)
+        {
+            string item = cboSourceLanguage.SelectedItem.ToString();
+            lblSourceLanguage.Text = item.Split(' ')[0] + "  ▼";
+        }
+        
+        if (cboTargetLanguage.SelectedItem != null)
+        {
+            string item = cboTargetLanguage.SelectedItem.ToString();
+            lblTargetLanguage.Text = item.Split(' ')[0] + "  ▼";
+        }
     }
 
     private async Task HandleLogin()
@@ -111,7 +155,10 @@ public partial class Form1 : Form
             // Cargar dispositivos de audio
             LoadAudioDevices();
             
-            UpdateStatus("Inicio de sesión exitoso. Por favor, seleccione un dispositivo de audio virtual.");
+            // Mostrar la pantalla de traducción
+            pnlWelcome.Visible = false;
+            pnlTranslation.Visible = true;
+            
         }
         catch (Exception ex)
         {
@@ -128,7 +175,7 @@ public partial class Form1 : Form
             if (_isTranslating)
             {
                 await StopTranslationAsync();
-                btnStartTranslation.Text = "Iniciar Traducción";
+                btnStartTranslation.Text = "Start translation";
                 _isTranslating = false;
             }
             
@@ -174,9 +221,13 @@ public partial class Form1 : Form
             grpLanguageConfig.Enabled = false;
             grpTranslation.Enabled = false;
             
-            // Limpiar cuadros de texto
-            txtRecognized.Text = string.Empty;
-            txtTranslated.Text = string.Empty;
+            // Volver a la pantalla de bienvenida
+            pnlTranslation.Visible = false;
+            pnlWelcome.Visible = true;
+            
+            // Restaurar texto de ejemplo
+            lblSourceText.Text = "";
+            lblTargetText.Text = "";
             
             UpdateStatus("Sesión cerrada correctamente.");
         }
@@ -219,6 +270,8 @@ public partial class Form1 : Form
                 return;
             }
 
+            _audioService.SetVirtualDevice(vbcableDevice);
+            _audioService.InitializeAudio();
             // Ocultar el panel de instalación y mostrar todo lo demás
             pnlVBCableInstall.Visible = false;
             grpAudioConfig.Visible = true;
@@ -288,7 +341,7 @@ public partial class Form1 : Form
             if (_isTranslating)
             {
                 await StopTranslationAsync();
-                btnStartTranslation.Text = "Iniciar Traducción";
+                btnStartTranslation.Text = "Start translation";
                 _isTranslating = false;
             }
             else
@@ -309,15 +362,17 @@ public partial class Form1 : Form
                     return;
                 }
 
-                // Obtener idiomas seleccionados
-                string fromLanguage = "es-ES"; // Por ahora fijo, podría ser dinámico según cboSourceLanguage.SelectedItem
-                string toLanguage = "en"; // Por ahora fijo, podría ser dinámico según cboTargetLanguage.SelectedItem
-                string voiceName = cboVoice.SelectedItem.ToString();
+                // Usar los idiomas seleccionados
+                string fromLanguage = _sourceLanguageCode;
+                string toLanguage = _targetLanguageCode.Split('-')[0]; // Solo necesitamos el código del idioma, no la región
+
+                // Seleccionar voz apropiada según el idioma de destino
+                string voiceName = SelectVoiceForLanguage(toLanguage);
 
                 UpdateStatus("Iniciando servicio de traducción...");
                 
                 await StartTranslationAsync(fromLanguage, toLanguage, voiceName);
-                btnStartTranslation.Text = "Detener Traducción";
+                btnStartTranslation.Text = "Stop translation";
                 _isTranslating = true;
             }
         }
@@ -332,23 +387,26 @@ public partial class Form1 : Form
     {
         try
         {
-            txtRecognized.Text = "";
-            txtTranslated.Text = "";
+            lblSourceText.Text = ""; // Limpiar también la etiqueta en la nueva interfaz
+            lblTargetText.Text = ""; // Limpiar también la etiqueta en la nueva interfaz
             
             _translationService = new TranslationService(
                 _tokenService,
-                _audioService.GetVirtualAudioOut(),
                 _audioService.GetBufferedWaveProvider());
 
             // Configurar eventos del servicio de traducción
             _translationService.RecognizedTextReceived += (sender, text) =>
             {
-                this.Invoke(new Action(() => txtRecognized.Text = text));
+                this.Invoke(new Action(() => {
+                    lblSourceText.Text = text; // Actualizar también la etiqueta en la nueva interfaz
+                }));
             };
 
             _translationService.TranslatedTextReceived += (sender, text) =>
             {
-                this.Invoke(new Action(() => txtTranslated.Text = text));
+                this.Invoke(new Action(() => {
+                    lblTargetText.Text = text; // Actualizar también la etiqueta en la nueva interfaz
+                }));
             };
 
             _translationService.StatusChanged += (sender, status) =>
@@ -441,9 +499,65 @@ public partial class Form1 : Form
         btnStartTranslation.Enabled = true;
     }
 
-    private void DisableTranslationControls()
+    // Método para seleccionar la voz apropiada según el idioma
+    private string SelectVoiceForLanguage(string languageCode)
     {
-        grpLanguageConfig.Enabled = false;
-        btnStartTranslation.Enabled = false;
+        if (languageCode.StartsWith("es"))
+        {
+            // Para español, buscar una voz en español
+            foreach (var item in cboVoice.Items)
+            {
+                if (item.ToString().StartsWith("es-"))
+                    return item.ToString();
+            }
+        }
+        else
+        {
+            // Para inglés o cualquier otro idioma, buscar una voz en inglés
+            foreach (var item in cboVoice.Items)
+            {
+                if (item.ToString().StartsWith("en-"))
+                    return item.ToString();
+            }
+        }
+
+        // Si no se encuentra una voz específica, usar la seleccionada actualmente
+        return cboVoice.SelectedItem.ToString();
+    }
+
+    // Método para establecer el idioma origen
+    private void SetSourceLanguage(string languageName, string languageCode)
+    {   
+        // Guardar el código de idioma
+        _sourceLanguageCode = languageCode;
+        
+        // Seleccionar el idioma correspondiente en el ComboBox oculto
+        for (int i = 0; i < cboSourceLanguage.Items.Count; i++)
+        {
+            string item = cboSourceLanguage.Items[i].ToString();
+            if (item.Contains(languageCode))
+            {
+                cboSourceLanguage.SelectedIndex = i;
+                break;
+            }
+        }
+    }
+
+    // Método para establecer el idioma destino
+    private void SetTargetLanguage(string languageName, string languageCode)
+    {      
+        // Guardar el código de idioma
+        _targetLanguageCode = languageCode;
+        
+        // Seleccionar el idioma correspondiente en el ComboBox oculto
+        for (int i = 0; i < cboTargetLanguage.Items.Count; i++)
+        {
+            string item = cboTargetLanguage.Items[i].ToString();
+            if (item.Contains(languageCode))
+            {
+                cboTargetLanguage.SelectedIndex = i;
+                break;
+            }
+        }
     }
 }
