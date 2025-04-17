@@ -28,15 +28,10 @@ partial class Form1
     // Controles ocultos para mantener funcionalidad
     private Button btnLogout;
     private Label lblUserInfo;
-    private GroupBox grpAudioConfig;
-    private ComboBox cboAudioDevices;
     private GroupBox grpLanguageConfig;
     private ComboBox cboSourceLanguage;
     private ComboBox cboTargetLanguage;
     private ComboBox cboVoice;
-    private GroupBox grpTranslation;
-    private Label lblRecognized;
-    private Label lblTranslated;
     private StatusStrip statusStrip;
     private ToolStripStatusLabel lblStatus;
     private Panel pnlVBCableInstall;
@@ -244,13 +239,6 @@ partial class Form1
         this.lblUserInfo.Visible = false;
         this.Controls.Add(this.lblUserInfo);
         
-        this.grpAudioConfig = new GroupBox();
-        this.grpAudioConfig.Visible = false;
-        this.Controls.Add(this.grpAudioConfig);
-        
-        this.cboAudioDevices = new ComboBox();
-        this.grpAudioConfig.Controls.Add(this.cboAudioDevices);
-        
         this.grpLanguageConfig = new GroupBox();
         this.grpLanguageConfig.Visible = false;
         this.Controls.Add(this.grpLanguageConfig);
@@ -263,16 +251,6 @@ partial class Form1
         
         this.cboVoice = new ComboBox();
         this.grpLanguageConfig.Controls.Add(this.cboVoice);
-        
-        this.grpTranslation = new GroupBox();
-        this.grpTranslation.Visible = false;
-        this.Controls.Add(this.grpTranslation);
-        
-        this.lblRecognized = new Label();
-        this.grpTranslation.Controls.Add(this.lblRecognized);
-        
-        this.lblTranslated = new Label();
-        this.grpTranslation.Controls.Add(this.lblTranslated);
 
         this.statusStrip = new StatusStrip();
         this.statusStrip.Visible = false;

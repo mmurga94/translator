@@ -55,9 +55,7 @@ public partial class Form1 : Form
     private void SetInitialState()
     {
         // Deshabilitar controles hasta que el usuario inicie sesión
-        grpAudioConfig.Enabled = false;
         grpLanguageConfig.Enabled = false;
-        grpTranslation.Enabled = false;
     }
 
     private void ConfigureAuthEvents()
@@ -149,9 +147,6 @@ public partial class Form1 : Form
             // Configurar el token de autenticación para el servicio de tokens
             _tokenService.SetAuthToken(_authResult.AccessToken);
             
-            // Habilitar controles después del inicio de sesión
-            grpAudioConfig.Enabled = true;
-            
             // Cargar dispositivos de audio
             LoadAudioDevices();
             
@@ -217,9 +212,7 @@ public partial class Form1 : Form
             btnLogout.Enabled = false;
             
             // Deshabilitar controles
-            grpAudioConfig.Enabled = false;
             grpLanguageConfig.Enabled = false;
-            grpTranslation.Enabled = false;
             
             // Volver a la pantalla de bienvenida
             pnlTranslation.Visible = false;
@@ -243,7 +236,6 @@ public partial class Form1 : Form
         try
         {
             _audioDevices = _audioService.GetAudioOutputDevices();
-            cboAudioDevices.Items.Clear();
 
             // Buscar el dispositivo VB-Cable
             var vbcableDevice = _audioDevices.FirstOrDefault(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)"));
@@ -264,42 +256,14 @@ public partial class Form1 : Form
 
                 // Mostrar solo el panel de instalación y ocultar todo lo demás
                 pnlVBCableInstall.Visible = true;
-                grpAudioConfig.Visible = false;
                 grpLanguageConfig.Visible = false;
-                grpTranslation.Visible = false;
                 return;
             }
 
             _audioService.SetVirtualDevice(vbcableDevice);
             _audioService.InitializeAudio();
             // Ocultar el panel de instalación y mostrar todo lo demás
-            pnlVBCableInstall.Visible = false;
-            grpAudioConfig.Visible = true;
             grpLanguageConfig.Visible = true;
-            grpTranslation.Visible = true;
-
-            // Agregar todos los dispositivos al ComboBox
-            foreach (var device in _audioDevices)
-            {
-                cboAudioDevices.Items.Add(device.FriendlyName);
-            }
-
-            // Seleccionar automáticamente el dispositivo VB-Cable
-            if (cboAudioDevices.Items.Count > 0)
-            {
-                var vbcableIndex = _audioDevices.IndexOf(vbcableDevice);
-                if (vbcableIndex >= 0)
-                {
-                    cboAudioDevices.SelectedIndex = vbcableIndex;
-                }
-                else
-                {
-                    cboAudioDevices.SelectedIndex = 0;
-                }
-            }
-
-            // Deshabilitar el ComboBox por defecto
-            cboAudioDevices.Enabled = false;
             
             // Habilitar los controles de traducción
             EnableTranslationControls();
