@@ -1,4 +1,4 @@
-namespace RealTimeTranslator;
+namespace RealTimeTranslator.models;
 
 public class TokenResponse
 {

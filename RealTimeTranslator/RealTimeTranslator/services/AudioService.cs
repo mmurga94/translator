@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace RealTimeTranslator;
+namespace RealTimeTranslator.services;
 
 public class AudioService : IDisposable
 {

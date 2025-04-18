@@ -5,7 +5,7 @@ using NAudio.Wave;
 using System;
 using System.Threading.Tasks;
 
-namespace RealTimeTranslator;
+namespace RealTimeTranslator.services;
 
 public class TranslationService : IDisposable
 {

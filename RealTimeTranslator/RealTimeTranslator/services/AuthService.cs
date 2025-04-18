@@ -2,19 +2,25 @@ using Microsoft.Identity.Client;
 using System.Windows.Forms;
 using Microsoft.Extensions.Configuration;
 
-namespace RealTimeTranslator;
+namespace RealTimeTranslator.services;
 
 public class AuthService
 {
     private readonly IPublicClientApplication _clientApp;
     private readonly string _clientId;
     private readonly string _authority;
+    private readonly IConfiguration _configuration;
     
     // Añadir el scope específico para el Azure Function
     private readonly string[] _scopes;
 
+    // Propiedad pública para acceder a la configuración
+    public IConfiguration Configuration => _configuration;
+
     public AuthService(IConfiguration configuration)
     {
+        _configuration = configuration;
+        
         // Cargar configuración desde appsettings.json
         _clientId = configuration["AzureB2C:ClientId"];
         var tenantName = configuration["AzureB2C:TenantName"];

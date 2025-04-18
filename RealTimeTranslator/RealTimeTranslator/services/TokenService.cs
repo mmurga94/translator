@@ -1,6 +1,7 @@
+using RealTimeTranslator.models;
 using System.Text.Json;
 
-namespace RealTimeTranslator;
+namespace RealTimeTranslator.services;
 
 public class TokenService
 {
