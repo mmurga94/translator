@@ -207,7 +207,7 @@ partial class Form1
         this.menuSourceLanguage.Items.AddRange(new ToolStripItem[] { mnuSourceEnglish, mnuSourceSpanish });
         mnuSourceEnglish.Click += (s, e) => { SetSourceLanguage("English", "en-US"); };
         mnuSourceSpanish.Click += (s, e) => { SetSourceLanguage("Español", "es-ES"); };
-        
+
         // Menú contextual para idioma destino
         this.menuTargetLanguage = new ContextMenuStrip(this.components);
         ToolStripMenuItem mnuTargetEnglish = new ToolStripMenuItem("English");
@@ -215,20 +215,39 @@ partial class Form1
         this.menuTargetLanguage.Items.AddRange(new ToolStripItem[] { mnuTargetEnglish, mnuTargetSpanish });
         mnuTargetEnglish.Click += (s, e) => { SetTargetLanguage("English", "en"); };
         mnuTargetSpanish.Click += (s, e) => { SetTargetLanguage("Español", "es-ES"); };
-        
+
         // Conectar menús contextuales a los controles
         this.lblSourceLanguage.Click += (s, e) => { menuSourceLanguage.Show(lblSourceLanguage, new Point(0, lblSourceLanguage.Height)); };
         this.lblTargetLanguage.Click += (s, e) => { menuTargetLanguage.Show(lblTargetLanguage, new Point(0, lblTargetLanguage.Height)); };
         
-        // Controles ocultos para mantener la funcionalidad
+        // Panel para instalación de VB-Cable
         this.pnlVBCableInstall = new Panel();
+        this.pnlVBCableInstall.Location = new Point(40, 120);
+        this.pnlVBCableInstall.Size = new Size(420, 250);
+        this.pnlVBCableInstall.BackColor = Color.White;
+        this.pnlVBCableInstall.BorderStyle = BorderStyle.FixedSingle;
         this.pnlVBCableInstall.Visible = false;
-        this.Controls.Add(this.pnlVBCableInstall);
+        this.pnlTranslation.Controls.Add(this.pnlVBCableInstall);
         
         this.lblVBCableMessage = new Label();
+        this.lblVBCableMessage.Font = new Font("Segoe UI", 9F);
+        this.lblVBCableMessage.ForeColor = Color.FromArgb(32, 32, 32);
+        this.lblVBCableMessage.Location = new Point(20, 20);
+        this.lblVBCableMessage.Size = new Size(380, 140);
+        this.lblVBCableMessage.TextAlign = ContentAlignment.TopCenter;
+        this.lblVBCableMessage.Text = "Es necesario instalar VB-Cable para utilizar la aplicación.";
         this.pnlVBCableInstall.Controls.Add(this.lblVBCableMessage);
         
+        // Botón para instalar VB-Cable
         this.btnInstallVBCable = new Button();
+        this.btnInstallVBCable.Text = "Instalar VB-Cable";
+        this.btnInstallVBCable.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        this.btnInstallVBCable.ForeColor = Color.White;
+        this.btnInstallVBCable.BackColor = Color.FromArgb(78, 135, 248); // Color azul
+        this.btnInstallVBCable.FlatStyle = FlatStyle.Flat;
+        this.btnInstallVBCable.FlatAppearance.BorderSize = 0;
+        this.btnInstallVBCable.Location = new Point(110, 180);
+        this.btnInstallVBCable.Size = new Size(200, 40);
         this.pnlVBCableInstall.Controls.Add(this.btnInstallVBCable);
         
         this.btnLogout = new Button();

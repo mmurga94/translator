@@ -147,13 +147,31 @@ public partial class Form1 : Form
             // Configurar el token de autenticación para el servicio de tokens
             _tokenService.SetAuthToken(_authResult.AccessToken);
             
-            // Cargar dispositivos de audio
-            LoadAudioDevices();
-            
             // Mostrar la pantalla de traducción
             pnlWelcome.Visible = false;
             pnlTranslation.Visible = true;
             
+            // Cargar dispositivos de audio y verificar VB-Cable
+            LoadAudioDevices();
+            
+            // Inicializar los textos de ejemplo si VB-Cable está instalado
+            if (!pnlVBCableInstall.Visible)
+            {
+                // Ejemplo solo si no hay texto actual
+                if (string.IsNullOrEmpty(lblSourceText.Text))
+                {
+                    if (_sourceLanguageCode.StartsWith("en"))
+                    {
+                        lblSourceText.Text = "Hello, how are you?";
+                        lblTargetText.Text = "Hola, ¿cómo estás?";
+                    }
+                    else
+                    {
+                        lblSourceText.Text = "Hola, ¿cómo estás?";
+                        lblTargetText.Text = "Hello, how are you?";
+                    }
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -251,19 +269,21 @@ public partial class Form1 : Form
                 }
                 else
                 {
+                    lblVBCableMessage.Text = "🔊 Se requiere instalar VB-Cable\n\nPara que la aplicación funcione correctamente\nes necesario instalar el dispositivo VB-Cable.\n\nPor favor, haz clic en el botón de abajo.\n\nSe abrirá el instalador, solo presiona\n\"Install Driver\" y espera a que termine.";
                     btnInstallVBCable.Enabled = true;
                 }
 
-                // Mostrar solo el panel de instalación y ocultar todo lo demás
-                pnlVBCableInstall.Visible = true;
-                grpLanguageConfig.Visible = false;
+                // Mostrar el panel de instalación y ocultar elementos de traducción
+                ShowInstallationPanel();
                 return;
             }
 
+            // VB-Cable encontrado, configurar y mostrar elementos de traducción
             _audioService.SetVirtualDevice(vbcableDevice);
             _audioService.InitializeAudio();
-            // Ocultar el panel de instalación y mostrar todo lo demás
-            grpLanguageConfig.Visible = true;
+            
+            // Ocultar el panel de instalación y mostrar los elementos de traducción
+            HideInstallationPanel();
             
             // Habilitar los controles de traducción
             EnableTranslationControls();
@@ -446,12 +466,41 @@ public partial class Form1 : Form
     {
         try
         {
+            // Actualizar mensaje para indicar que se está instalando
+            lblVBCableMessage.Text = "Instalando VB-Cable, espere por favor...";
+            btnInstallVBCable.Enabled = false;
+            
             string rutaInstalador = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VBCABLE_Driver_Pack45", "VBCABLE_Setup_x64.exe");
             await InstalarVBCable(rutaInstalador);
-            LoadAudioDevices(); // Recargar dispositivos después de la instalación
+            
+            // Mensaje de éxito
+            lblVBCableMessage.Text = "VB-Cable instalado correctamente. Recargando dispositivos...";
+            
+            // Dar tiempo para que el sistema reconozca el nuevo dispositivo
+            await Task.Delay(2000);
+            
+            // Recargar dispositivos después de la instalación
+            LoadAudioDevices();
+            
+            // Si se ha detectado el dispositivo, mostrar mensaje de éxito
+            if (pnlVBCableInstall.Visible == false)
+            {
+                MessageBox.Show("VB-Cable se ha instalado correctamente y está listo para usarse.", 
+                    "Instalación completada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                // Si todavía no se detecta, puede ser necesario reiniciar
+                lblVBCableMessage.Text = "VB-Cable instalado, pero no se detecta. Puede ser necesario reiniciar el equipo.";
+                btnInstallVBCable.Text = "Reintentar";
+                btnInstallVBCable.Enabled = true;
+            }
         }
         catch (Exception ex)
         {
+            lblVBCableMessage.Text = "Error durante la instalación. Intente nuevamente.";
+            btnInstallVBCable.Enabled = true;
+            
             MessageBox.Show($"Error durante la instalación: {ex.Message}", "Error", 
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -523,5 +572,40 @@ public partial class Form1 : Form
                 break;
             }
         }
+    }
+
+    // Método para mostrar el panel de instalación y ocultar elementos de traducción
+    private void ShowInstallationPanel()
+    {
+        // Mostrar el panel de instalación
+        pnlVBCableInstall.Visible = true;
+        
+        // Ocultar elementos de traducción
+        pnlSourceText.Visible = false;
+        pnlTargetText.Visible = false;
+        btnStartTranslation.Visible = false;
+        
+        // Ocultar elementos relacionados con la selección de idiomas
+        pnlLanguageSelector.Visible = false;
+        lblSelectLanguages.Visible = false;
+        
+        // Deshabilitar configuración de idiomas
+        grpLanguageConfig.Enabled = false;
+    }
+
+    // Método para ocultar el panel de instalación y mostrar elementos de traducción
+    private void HideInstallationPanel()
+    {
+        // Ocultar el panel de instalación
+        pnlVBCableInstall.Visible = false;
+        
+        // Mostrar elementos de traducción
+        pnlSourceText.Visible = true;
+        pnlTargetText.Visible = true;
+        btnStartTranslation.Visible = true;
+        
+        // Mostrar elementos relacionados con la selección de idiomas
+        pnlLanguageSelector.Visible = true;
+        lblSelectLanguages.Visible = true;
     }
 }
