@@ -20,8 +20,6 @@ public class OutputTranslationService
             return;
 
         _isTranslating = true;
-        //sourceLanguage = "en-US";  // Inglés
-        //targetLanguage = "es-ES";
 
         var authToken = await _tokenService.GetValidTokenAsync();
         var region = _tokenService.Region;
@@ -33,10 +31,6 @@ public class OutputTranslationService
         var speechConfig = SpeechConfig.FromAuthorizationToken(authToken, region);
         speechConfig.SpeechSynthesisLanguage = targetLanguage;
         speechConfig.SetSpeechSynthesisOutputFormat(SpeechSynthesisOutputFormat.Raw24Khz16BitMonoPcm);
-
-        //Configurar opciones para reconocimiento continuo
-        //speechConfig.SetProperty(PropertyId.SpeechServiceConnection_InitialSilenceTimeoutMs, "1000");
-        //speechConfig.SetProperty(PropertyId.Speech_SegmentationSilenceTimeoutMs, "300");
 
         // Crear configuración de audio desde el pushStream
         var audioConfig = AudioConfig.FromStreamInput(pushStream);
@@ -50,8 +44,6 @@ public class OutputTranslationService
                 !string.IsNullOrEmpty(e.Result.Translations[targetLanguage.Split('-')[0]]))
             {
                 string translatedText = e.Result.Translations[targetLanguage.Split('-')[0]];
-                Console.WriteLine($"Original (EN): {e.Result.Text}");
-                Console.WriteLine($"Traducido (ES): {translatedText}");
 
                 string ssml = $@"
                         <speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{targetLanguage}'>
@@ -62,10 +54,7 @@ public class OutputTranslationService
                             </voice>
                         </speak>";
 
-                // Usar SpeakSsmlAsync en lugar de SpeakTextAsync
                 await _synthesizer.SpeakSsmlAsync(ssml);
-                // Agregar a la cola para reproducción
-                //translationQueue.Enqueue(translatedText);
             }
         };
 
@@ -128,68 +117,4 @@ public class OutputTranslationService
         _translationRecognizer?.Dispose();
         _synthesizer?.Dispose();
     }
-
-    //public async Task PlayTranslatedAudioAsync(string targetLanguage, CancellationToken cancellationToken)
-    //{
-    //    // Configurar síntesis de voz
-    //    var speechConfig = SpeechConfig.FromSubscription(speechKey, speechRegion);
-    //    speechConfig.SpeechSynthesisLanguage = targetLanguage;
-    //    speechConfig.SetSpeechSynthesisOutputFormat(SpeechSynthesisOutputFormat.Raw24Khz16BitMonoPcm);
-
-    //    using var synthesizer = new SpeechSynthesizer(speechConfig);
-
-    //    bool isPlaying = false;
-
-    //    try
-    //    {
-    //        while (isRunning && !cancellationToken.IsCancellationRequested)
-    //        {
-    //            // Verificar si hay texto para sintetizar
-    //            if (!isPlaying && translationQueue.TryDequeue(out string textToSynthesize))
-    //            {
-    //                if (!string.IsNullOrEmpty(textToSynthesize))
-    //                {
-    //                    try
-    //                    {
-    //                        isPlaying = true;
-
-    //                        // Crear texto SSML con velocidad aumentada (rate="1.5" es 50% más rápido)
-    //                        // Puedes ajustar el valor entre 0.5 (lento) y 3.0 (muy rápido)
-    //                        string ssml = $@"
-    //                    <speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{targetLanguage}'>
-    //                        <voice name='es-MX-JorgeNeural'>
-    //                            <prosody rate='1.3'>
-    //                                {textToSynthesize}
-    //                            </prosody>
-    //                        </voice>
-    //                    </speak>";
-
-    //                        // Usar SpeakSsmlAsync en lugar de SpeakTextAsync
-    //                        await synthesizer.SpeakSsmlAsync(ssml);
-    //                    }
-    //                    catch (Exception ex)
-    //                    {
-    //                        Console.WriteLine($"Error en síntesis: {ex.Message}");
-    //                    }
-    //                    finally
-    //                    {
-    //                        isPlaying = false;
-
-    //                        // Agregar una pequeña pausa entre reproducciones
-    //                        await Task.Delay(100, cancellationToken);
-    //                    }
-    //                }
-    //            }
-    //            else
-    //            {
-    //                // Si no hay texto, esperar un poco
-    //                await Task.Delay(50, cancellationToken);
-    //            }
-    //        }
-    //    }
-    //    catch (TaskCanceledException)
-    //    {
-    //        // Ignorar excepción por cancelación
-    //    }
-    //}
 }
