@@ -1,25 +1,22 @@
 using NAudio.CoreAudioApi;
 using RealTimeTranslator.services;
-using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+
 
 namespace RealTimeTranslator
 {
     public partial class VBCableSetupForm : Form
     {
-        private readonly AudioService _audioService;
-        private MMDevice _vbcableDevice;
+        private readonly InputAudioService _inputAudioService;
+        private readonly OutputAudioService _outputAudioService;
+        private MMDevice _inputVbcableDevice;
+        private MMDevice _outputVbcableDevice;
 
-        public MMDevice VBCableDevice => _vbcableDevice;
-
-        public VBCableSetupForm(AudioService audioService)
+        public VBCableSetupForm(InputAudioService audioService, OutputAudioService outputAudioService)
         {
             InitializeComponent();
-            _audioService = audioService;
+            _inputAudioService = audioService;
+            _outputAudioService = outputAudioService;
             
             // Asignar evento click
             this.btnInstallVBCable.Click += BtnInstallVBCable_Click;
@@ -32,13 +29,17 @@ namespace RealTimeTranslator
         {
             try
             {
-                var audioDevices = _audioService.GetAudioOutputDevices();
-                _vbcableDevice = audioDevices.FirstOrDefault(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)"));
+                var audioDevices = _inputAudioService.GetAudioOutputDevices();
+                _inputVbcableDevice = audioDevices.FirstOrDefault(x => x.FriendlyName.Contains("CABLE Input (VB-Audio Virtual Cable)"));
+                var oAudioDevices = _inputAudioService.GetAudioInputDevices();
+                _outputVbcableDevice = oAudioDevices.FirstOrDefault(x => x.FriendlyName.Contains("CABLE Output"));
 
-                if (_vbcableDevice != null)
+                if (_inputVbcableDevice is not null && _outputVbcableDevice is not null)
                 {
-                    _audioService.SetVirtualDevice(_vbcableDevice);
-                    _audioService.InitializeAudio();
+                    _inputAudioService.SetVirtualDevice(_inputVbcableDevice);
+                    _outputAudioService.SetVirtualDevice(_outputVbcableDevice);
+                    _inputAudioService.InitializeAudio();
+                    _outputAudioService.InitializeAudio();
                     DialogResult = DialogResult.OK;
                     this.Close(); // Cerrar automáticamente si ya está instalado
                     return;
@@ -78,14 +79,13 @@ namespace RealTimeTranslator
                 
                 CheckVBCableInstallation(); // Re-verificar después de instalar
                 
-                if (_vbcableDevice == null) // Si aún es null después de verificar
+                if (_inputVbcableDevice == null) // Si aún es null después de verificar
                 {
                    lblVBCableMessage.Text = "VB-Cable instalado, pero no se detecta.\nPuede ser necesario reiniciar el equipo.";
                    btnInstallVBCable.Text = "Reintentar Verificación";
                    btnInstallVBCable.Enabled = true;
                    // No cerramos, dejamos que el usuario reintente o cierre manualmente
                 }
-                // Si _vbcableDevice no es null, CheckVBCableInstallation ya habrá cerrado el form con OK.
             }
             catch (Exception ex)
             {

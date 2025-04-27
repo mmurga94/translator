@@ -1,12 +1,9 @@
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace RealTimeTranslator.services;
 
-public class AudioService : IDisposable
+public class InputAudioService : IDisposable
 {
     private WasapiOut _virtualAudioOut;
     private BufferedWaveProvider _bufferedWaveProvider;
@@ -18,6 +15,11 @@ public class AudioService : IDisposable
         return enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active).ToList();
     }
 
+    public List<MMDevice> GetAudioInputDevices()
+    {
+        using var deviceEnumerator = new MMDeviceEnumerator();
+        return deviceEnumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active).ToList();
+    }
     public bool SetVirtualDevice(MMDevice device)
     {
         try

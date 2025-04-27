@@ -2,12 +2,10 @@ using Microsoft.CognitiveServices.Speech;
 using Microsoft.CognitiveServices.Speech.Audio;
 using Microsoft.CognitiveServices.Speech.Translation;
 using NAudio.Wave;
-using System;
-using System.Threading.Tasks;
 
 namespace RealTimeTranslator.services;
 
-public class TranslationService : IDisposable
+public class InputTranslationService : IDisposable
 {
     private readonly TokenService _tokenService;
     private TranslationRecognizer _translationRecognizer;
@@ -21,7 +19,7 @@ public class TranslationService : IDisposable
     public event EventHandler<string> StatusChanged;
     public event EventHandler AuthenticationRequired;
 
-    public TranslationService(TokenService tokenService, BufferedWaveProvider bufferedWaveProvider)
+    public InputTranslationService(TokenService tokenService, BufferedWaveProvider bufferedWaveProvider)
     {
         _tokenService = tokenService;
         _bufferedWaveProvider = bufferedWaveProvider;
@@ -67,9 +65,9 @@ public class TranslationService : IDisposable
                 if (e.Result.Reason == ResultReason.TranslatedSpeech)
                 {
                     RecognizedTextReceived?.Invoke(this, e.Result.Text);
-                    TranslatedTextReceived?.Invoke(this, e.Result.Translations[toLanguage]);
+                    TranslatedTextReceived?.Invoke(this, e.Result.Translations[toLanguage.Split('-')[0]]);
 
-                    var result = await _synthesizer.SpeakTextAsync(e.Result.Translations[toLanguage]);
+                    var result = await _synthesizer.SpeakTextAsync(e.Result.Translations[toLanguage.Split('-')[0]]);
 
                     if (result.AudioData != null && result.AudioData.Length > 0)
                     {

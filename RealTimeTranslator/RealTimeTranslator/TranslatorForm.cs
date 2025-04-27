@@ -1,19 +1,17 @@
+using Microsoft.CognitiveServices.Speech.Audio;
 using Microsoft.Identity.Client;
-using NAudio.CoreAudioApi;
 using RealTimeTranslator.services;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace RealTimeTranslator
 {
     public partial class TranslatorForm : Form
     {
         private readonly AuthService _authService;
-        private readonly AudioService _audioService;
+        private readonly InputAudioService _inputAudioService;
+        private readonly OutputAudioService _outputAudioService;
         private readonly TokenService _tokenService;
-        private TranslationService _translationService;
+        private InputTranslationService _inputTranslationService;
+        private OutputTranslationService _outputTranslationService;
         private AuthenticationResult _authResult;
         private bool _isTranslating = false;
 
@@ -21,12 +19,18 @@ namespace RealTimeTranslator
         private string _sourceLanguageCode = "en-US";
         private string _targetLanguageCode = "es-ES";
 
-        public TranslatorForm(AuthenticationResult authResult, AudioService audioService, TokenService tokenService, AuthService authService)
+        public TranslatorForm(
+            AuthenticationResult authResult, 
+            InputAudioService inputAudioService, 
+            OutputAudioService outputAudioService, 
+            TokenService tokenService, 
+            AuthService authService)
         {
             InitializeComponent();
             
             _authResult = authResult;
-            _audioService = audioService;
+            _inputAudioService = inputAudioService;
+            _outputAudioService = outputAudioService;
             _tokenService = tokenService;
             _authService = authService;
             
@@ -69,7 +73,7 @@ namespace RealTimeTranslator
             cboSourceLanguage.SelectedIndex = 0;
 
             cboTargetLanguage.Items.Clear();
-            cboTargetLanguage.Items.Add("English (en)");
+            cboTargetLanguage.Items.Add("English (en-US)");
             cboTargetLanguage.Items.Add("Español (es-ES)");
             cboTargetLanguage.SelectedIndex = 1;
 
@@ -96,20 +100,6 @@ namespace RealTimeTranslator
                 lblTargetLanguage.Text = item.Split(' ')[0] + " ▼";
                 _targetLanguageCode = item.Split('(', ')')[1];
             }
-            
-            if (string.IsNullOrEmpty(lblSourceText.Text))
-            {
-                if (_sourceLanguageCode.StartsWith("en"))
-                {
-                    lblSourceText.Text = "Hello, how are you?";
-                    lblTargetText.Text = "Hola, ¿cómo estás?";
-                }
-                else
-                {
-                    lblSourceText.Text = "Hola, ¿cómo estás?";
-                    lblTargetText.Text = "Hello, how are you?";
-                }
-            }
         }
 
         private void ConfigureLanguageMenuEvents()
@@ -119,7 +109,7 @@ namespace RealTimeTranslator
                 ((ToolStripMenuItem)menuSourceLanguage.Items[0]).Click += (s, e) => { SetSourceLanguage("English ▼", "en-US"); };
                 ((ToolStripMenuItem)menuSourceLanguage.Items[1]).Click += (s, e) => { SetSourceLanguage("Español ▼", "es-ES"); };
                 
-                ((ToolStripMenuItem)menuTargetLanguage.Items[0]).Click += (s, e) => { SetTargetLanguage("English ▼", "en"); };
+                ((ToolStripMenuItem)menuTargetLanguage.Items[0]).Click += (s, e) => { SetTargetLanguage("English ▼", "en-US"); };
                 ((ToolStripMenuItem)menuTargetLanguage.Items[1]).Click += (s, e) => { SetTargetLanguage("Español ▼", "es-ES"); };
             }
             
@@ -144,7 +134,7 @@ namespace RealTimeTranslator
                 }
                 else
                 {
-                    if (_audioService.GetVirtualAudioOut() == null)
+                    if (_inputAudioService.GetVirtualAudioOut() == null)
                     {
                         MessageBox.Show("Por favor, configure primero el dispositivo de audio.",
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -160,12 +150,13 @@ namespace RealTimeTranslator
                     }
 
                     string fromLanguage = _sourceLanguageCode;
-                    string toLanguage = _targetLanguageCode.Split('-')[0];
+                    //string toLanguage = _targetLanguageCode.Split('-')[0];
+                    string toLanguage = _targetLanguageCode;
 
                     string voiceName = SelectVoiceForLanguage(toLanguage);
 
                     UpdateStatus("Iniciando traducción...");
-                    
+
                     await StartTranslationAsync(fromLanguage, toLanguage, voiceName);
                     btnStartTranslation.Text = "Detener Traducción";
                     _isTranslating = true;
@@ -185,35 +176,44 @@ namespace RealTimeTranslator
                 lblSourceText.Text = ""; 
                 lblTargetText.Text = ""; 
                 
-                _translationService = new TranslationService(
+                _inputTranslationService = new InputTranslationService(
                     _tokenService,
-                    _audioService.GetBufferedWaveProvider());
+                    _inputAudioService.GetBufferedWaveProvider());
 
-                _translationService.RecognizedTextReceived += (sender, text) =>
+                _outputTranslationService = new OutputTranslationService(_tokenService);
+
+                _inputTranslationService.RecognizedTextReceived += (sender, text) =>
                 {
                     this.Invoke(new Action(() => {
                         lblSourceText.Text = text;
                     }));
                 };
 
-                _translationService.TranslatedTextReceived += (sender, text) =>
+                _inputTranslationService.TranslatedTextReceived += (sender, text) =>
                 {
                     this.Invoke(new Action(() => {
                         lblTargetText.Text = text;
                     }));
                 };
 
-                _translationService.StatusChanged += (sender, status) =>
+                _inputTranslationService.StatusChanged += (sender, status) =>
                 {
                     this.Invoke(new Action(() => UpdateStatus(status)));
                 };
                 
-                _translationService.AuthenticationRequired += async (sender, args) =>
+                _inputTranslationService.AuthenticationRequired += async (sender, args) =>
                 {
                     await this.Invoke(async () => await HandleReauthentication());
                 };
 
-                await _translationService.StartTranslationAsync(fromLanguage, toLanguage, voiceName);
+                _outputAudioService.CaptureFromVBCableAsync();
+                PushAudioInputStream? pustStream = _outputAudioService.GetPushStream();
+                //await Task.WhenAll(
+                //     _inputTranslationService.StartTranslationAsync(fromLanguage, toLanguage, voiceName),
+                //     _outputTranslationService.StartTranslationAsync(toLanguage, fromLanguage, pustStream)
+                //     );
+                await _inputTranslationService.StartTranslationAsync(fromLanguage, toLanguage, voiceName);
+                await _outputTranslationService.StartTranslationAsync(toLanguage, fromLanguage, pustStream);
             }
             catch (Exception ex)
             {
@@ -232,12 +232,20 @@ namespace RealTimeTranslator
         {
             try
             {
-                if (_translationService != null)
+                if (_inputTranslationService != null)
                 {
                     UpdateStatus("Deteniendo traducción...");
-                    await _translationService.StopTranslationAsync();
-                    _translationService = null;
+                    await _inputTranslationService.StopTranslationAsync();
+                    _inputTranslationService = null;
                 }
+
+                if(_outputTranslationService is not null)
+                {
+                    await _outputTranslationService.StopTranslationAsync();
+                    _outputTranslationService = null;
+                }
+
+                _outputAudioService.StopRecording();
             }
             catch (Exception ex)
             {
@@ -378,7 +386,7 @@ namespace RealTimeTranslator
 
         private void CleanupResources()
         {
-            _translationService?.Dispose();
+            _inputTranslationService?.Dispose();
         }
 
         private async void TranslatorForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -386,6 +394,7 @@ namespace RealTimeTranslator
             try
             {
                 await StopTranslationAsync();
+                _outputAudioService.StopRecording();
                 CleanupResources();
             }
             catch (Exception ex)

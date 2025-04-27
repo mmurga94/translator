@@ -37,13 +37,14 @@ namespace RealTimeTranslator
             if (result == DialogResult.OK)
             {
                 // Servicios compartidos
-                var audioService = new AudioService();
+                InputAudioService inputAudioService = new ();
+                OutputAudioService outputAudioService = new ();
                 var tokenService = new TokenService(configuration["FunctionUrl"] ?? 
                     "https://realtimetranslatortokengenerator20250225231552.azurewebsites.net/api/GetSpeechToken");
                 var authService = new AuthService(configuration);
 
                 // Verificar la instalación de VB-Cable
-                var vbCableForm = new VBCableSetupForm(audioService);
+                var vbCableForm = new VBCableSetupForm(inputAudioService, outputAudioService);
                 result = vbCableForm.DialogResult;
 
                 while(result == DialogResult.No)
@@ -54,7 +55,7 @@ namespace RealTimeTranslator
                 if (result == DialogResult.OK)
                 {
                     // Crear el formulario de traducción principal
-                    var translatorForm = new TranslatorForm(loginForm.AuthResult, audioService, tokenService, authService);
+                    var translatorForm = new TranslatorForm(loginForm.AuthResult, inputAudioService, outputAudioService, tokenService, authService);
                     
                     // Ejecutar la aplicación con TranslatorForm como formulario principal
                     Application.Run(translatorForm);
@@ -63,7 +64,8 @@ namespace RealTimeTranslator
                 }
 
                 // Limpiar recursos de servicios compartidos al salir de la aplicación
-                audioService.Dispose();
+                inputAudioService.Dispose();
+                outputAudioService.Dispose();
             }
         }
     }
