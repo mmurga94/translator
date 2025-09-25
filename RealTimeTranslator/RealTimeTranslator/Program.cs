@@ -1,16 +1,11 @@
 using Microsoft.Extensions.Configuration;
+using POCVoicemeeterConfig;
 using RealTimeTranslator.services;
-using System;
-using System.IO;
-using System.Windows.Forms;
 
 namespace RealTimeTranslator
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
@@ -36,36 +31,32 @@ namespace RealTimeTranslator
 
             if (result == DialogResult.OK)
             {
-                // Servicios compartidos
                 InputAudioService inputAudioService = new ();
                 OutputAudioService outputAudioService = new ();
+                VoicemeeterAPI voicemeeterAPI = new ();
+
                 var tokenService = new TokenService(configuration["FunctionUrl"] ?? 
                     "https://realtimetranslatortokengenerator20250225231552.azurewebsites.net/api/GetSpeechToken");
                 var authService = new AuthService(configuration);
 
-                // Verificar la instalación de VB-Cable
-                var vbCableForm = new VBCableSetupForm(inputAudioService, outputAudioService);
-                result = vbCableForm.DialogResult;
+                var virtualDeviceForm = new VirtualDeviceSetupForm(inputAudioService, outputAudioService);
+                result = virtualDeviceForm.DialogResult;
 
                 while(result == DialogResult.No)
                 {
-                    result = vbCableForm.ShowDialog();
+                    result = virtualDeviceForm.ShowDialog();
                 }
 
                 if (result == DialogResult.OK)
                 {
-                    // Crear el formulario de traducción principal
-                    var translatorForm = new TranslatorForm(loginForm.AuthResult, inputAudioService, outputAudioService, tokenService, authService);
+                    var translatorForm = new TranslatorForm(loginForm.AuthResult, inputAudioService, outputAudioService, tokenService, authService, voicemeeterAPI);
                     
-                    // Ejecutar la aplicación con TranslatorForm como formulario principal
                     Application.Run(translatorForm);
-                    
-                    // El código aquí se ejecutará después de que TranslatorForm se cierre
                 }
 
-                // Limpiar recursos de servicios compartidos al salir de la aplicación
                 inputAudioService.Dispose();
                 outputAudioService.Dispose();
+                voicemeeterAPI.Logout();
             }
         }
     }

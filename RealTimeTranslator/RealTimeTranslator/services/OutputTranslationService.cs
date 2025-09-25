@@ -1,6 +1,9 @@
 ﻿using Microsoft.CognitiveServices.Speech.Audio;
 using Microsoft.CognitiveServices.Speech.Translation;
 using Microsoft.CognitiveServices.Speech;
+using NAudio.Wave;
+using System.Threading;
+using System.IO;
 
 namespace RealTimeTranslator.services;
 public class OutputTranslationService
@@ -21,40 +24,86 @@ public class OutputTranslationService
 
         _isTranslating = true;
 
+        using var outputDevice = new WaveOutEvent { DesiredLatency = 60 };
+
         var authToken = await _tokenService.GetValidTokenAsync();
         var region = _tokenService.Region;
+
         // Configurar el servicio de traducción de voz
-        var speechTranslationConfig = SpeechTranslationConfig.FromAuthorizationToken(authToken, region);
+        var speechTranslationConfig = SpeechTranslationConfig.FromAuthorizationToken(
+            authToken, 
+            region);
+
         speechTranslationConfig.SpeechRecognitionLanguage = sourceLanguage;
         speechTranslationConfig.AddTargetLanguage(targetLanguage);
-
-        var speechConfig = SpeechConfig.FromAuthorizationToken(authToken, region);
-        speechConfig.SpeechSynthesisLanguage = targetLanguage;
-        speechConfig.SetSpeechSynthesisOutputFormat(SpeechSynthesisOutputFormat.Raw24Khz16BitMonoPcm);
-
-        // Crear configuración de audio desde el pushStream
         var audioConfig = AudioConfig.FromStreamInput(pushStream);
 
-        // Crear el reconocedor de traducción
+        var speechConfig = SpeechConfig.FromAuthorizationToken(
+            authToken, 
+            region);
+        speechConfig.SpeechSynthesisVoiceName = "es-MX-JorgeNeural";
+        speechConfig.SetSpeechSynthesisOutputFormat(
+            SpeechSynthesisOutputFormat.Riff16Khz16BitMonoPcm);   // o 24 kHz
+
+
         _translationRecognizer = new TranslationRecognizer(speechTranslationConfig, audioConfig);
-        _synthesizer = new SpeechSynthesizer(speechTranslationConfig);
-        // Manejar eventos de reconocimiento
+        var speakerOut = AudioConfig.FromDefaultSpeakerOutput();
+        _synthesizer = new SpeechSynthesizer(speechConfig, speakerOut);
+
         _translationRecognizer.Recognized += async (s, e) => {
             if (e.Result.Reason == ResultReason.TranslatedSpeech &&
                 !string.IsNullOrEmpty(e.Result.Translations[targetLanguage.Split('-')[0]]))
             {
                 string translatedText = e.Result.Translations[targetLanguage.Split('-')[0]];
 
-                string ssml = $@"
-                        <speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{targetLanguage}'>
-                            <voice name='es-MX-JorgeNeural'>
-                                <prosody rate='1.3'>
-                                    {translatedText}
-                                </prosody>
-                            </voice>
-                        </speak>";
+                //string ssml = $@"
+                //        <speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{targetLanguage}'>
+                //            <voice name='es-MX-JorgeNeural'>
+                //                <prosody rate='1.3'>
+                //                    {translatedText}
+                //                </prosody>
+                //            </voice>
+                //        </speak>";
 
-                await _synthesizer.SpeakSsmlAsync(ssml);
+
+                var result = await _synthesizer.SpeakTextAsync(translatedText);
+
+                if (result.Reason == ResultReason.SynthesizingAudioCompleted)
+                {
+                    // Guardar audio en un archivo WAV para verificación
+                    var filePath = Path.Combine(AppContext.BaseDirectory,
+                                               $"tts_{DateTime.Now:yyyyMMddHHmmssfff}.wav");
+                    await File.WriteAllBytesAsync(filePath, result.AudioData);
+                    Console.WriteLine($"Audio grabado en: {filePath} – bytes: {result.AudioData.Length}");
+
+                    // Convertir el audio sintetizado a un formato reproducible
+                    var audioBuffer = new byte[32000]; // Buffer para datos de audio
+                    var readBytes = 0;
+
+                    // Crear un MemoryStream para almacenar todo el audio
+                    using var memoryStream = new MemoryStream();
+                    while ((readBytes = (int)result.AudioData.Length) > 0)
+                    {
+                        memoryStream.Write(result.AudioData, 0, readBytes);
+                    }
+
+                    // Rebobinar el stream para lectura
+                    memoryStream.Position = 0;
+
+                    // Crear un RawSourceWaveStream para reproducir
+                    var waveFormat = new WaveFormat(24000, 16, 1);
+                    var waveStream = new RawSourceWaveStream(memoryStream, waveFormat);
+
+                    // Inicializar y reproducir el audio
+                    outputDevice.Init(waveStream);
+                    outputDevice.Play();
+
+                    // Esperar hasta que termine la reproducción
+                    while (outputDevice.PlaybackState == PlaybackState.Playing)
+                    {
+                        await Task.Delay(50);
+                    }
+                }
             }
         };
 

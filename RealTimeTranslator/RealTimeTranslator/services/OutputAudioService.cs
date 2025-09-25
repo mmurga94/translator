@@ -59,13 +59,11 @@ public class OutputAudioService : IDisposable
                             new RawSourceWaveStream(new MemoryStream(e.Buffer, 0, e.BytesRecorded), _virtualAudioCapture.WaveFormat),
                             new WaveFormat(16000, 16, 1));
 
-                        WaveFileWriter.WriteWavFileToStream(convertedStream, resampler);
-                        // Omitir los primeros 44 bytes (cabecera WAV)
-                        byte[] audioData = convertedStream.ToArray();
-                        if (audioData.Length > 44)
+                        var buffer = new byte[32000];                 // tamaño a gusto
+                        int read;
+                        while ((read = resampler.Read(buffer, 0, buffer.Length)) > 0)
                         {
-                            // Enviar directamente al pushStream
-                            _pushStream?.Write(audioData);
+                            _pushStream?.Write(buffer, read);
                         }
                     }
                     catch (Exception ex)

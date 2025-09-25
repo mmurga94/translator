@@ -1,5 +1,6 @@
 using Microsoft.CognitiveServices.Speech.Audio;
 using Microsoft.Identity.Client;
+using POCVoicemeeterConfig;
 using RealTimeTranslator.services;
 
 namespace RealTimeTranslator
@@ -13,6 +14,7 @@ namespace RealTimeTranslator
         private InputTranslationService _inputTranslationService;
         private OutputTranslationService _outputTranslationService;
         private AuthenticationResult _authResult;
+        private VoicemeeterAPI _voicemeeter;
         private bool _isTranslating = false;
 
         // Campos para almacenar los códigos de idioma seleccionados
@@ -24,7 +26,8 @@ namespace RealTimeTranslator
             InputAudioService inputAudioService, 
             OutputAudioService outputAudioService, 
             TokenService tokenService, 
-            AuthService authService)
+            AuthService authService, 
+            VoicemeeterAPI voicemeeterAPI)
         {
             InitializeComponent();
             
@@ -33,7 +36,8 @@ namespace RealTimeTranslator
             _outputAudioService = outputAudioService;
             _tokenService = tokenService;
             _authService = authService;
-            
+            _voicemeeter = voicemeeterAPI;
+
             // Configurar el token de autenticación para el servicio de tokens
             _tokenService.SetAuthToken(_authResult.AccessToken);
             
@@ -46,6 +50,7 @@ namespace RealTimeTranslator
             
             // Configurar eventos
             ConfigureFormEvents();
+            Voicemeeter_Init();
         }
 
         private void UpdateUserInfo()
@@ -396,12 +401,32 @@ namespace RealTimeTranslator
                 await StopTranslationAsync();
                 _outputAudioService.StopRecording();
                 CleanupResources();
+                _voicemeeter.Logout();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error al cerrar la aplicación: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void Voicemeeter_Init()
+        {
+            _voicemeeter.RunVoicemeeter(VoicemeeterAPI.VOICEMEETER_BANANA);
+            _voicemeeter.Login();
+
+            _voicemeeter.ConnectVirtualInputToOutput(3, 0, false);
+            _voicemeeter.ConnectVirtualInputToOutput(3, 1, false);
+            _voicemeeter.ConnectVirtualInputToOutput(3, 2, false);
+            _voicemeeter.ConnectVirtualInputToOutput(3, 4, false);
+
+            _voicemeeter.ConnectVirtualInputToOutput(4, 0, false);
+            _voicemeeter.ConnectVirtualInputToOutput(4, 1, false);
+            _voicemeeter.ConnectVirtualInputToOutput(4, 2, false);
+            _voicemeeter.ConnectVirtualInputToOutput(4, 3, false);
+
+            _voicemeeter.ConnectVirtualInputToOutput(3, 3, true);
+            _voicemeeter.ConnectVirtualInputToOutput(4, 4, true);
         }
     }
 } 

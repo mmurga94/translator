@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TraductorDeSalida", "TraductorDeSalida\TraductorDeSalida.csproj", "{12516878-A262-4F83-B821-A55B1D978593}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{12516878-A262-4F83-B821-A55B1D978593}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12516878-A262-4F83-B821-A55B1D978593}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12516878-A262-4F83-B821-A55B1D978593}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12516878-A262-4F83-B821-A55B1D978593}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6566D918-11BB-41CC-AE29-0CD42C1E0C93}
+	EndGlobalSection
+EndGlobal
